@@ -1,5 +1,5 @@
 ---
-id: automated-upgrades
+d: automated-upgrades
 author: Davide Macario
 date: 2026-09-20
 tags:
@@ -116,7 +116,7 @@ Applications use the same Renovate CronJob and [renovate.json](../renovate.json)
 
 Rollback strategy:
 
-- K3s: **cannot be downgraded in place.** Revert the PR (so a sync doesn't upgrade again), then restore the pre-upgrade etcd snapshot ([restore runbook](#restore-runbook))
+- K3s: **cannot be downgraded in place.** Revert the PR (so a sync doesn't upgrade again), then restore the pre-upgrade etcd snapshot ([restore runbook](./etcd-snapshots.md#restore-runbook))
 - _All other apps_: revert Renovate PR
 
 ## Renovate setup
@@ -260,6 +260,12 @@ This issue is caused by renovate "giving up" when the returned docker tags for t
 A workaround in this cases, if the image is from GHCR, is to just switch up the _datasource_ for the dependency to `github-releases`, so that GH tags are used as tags.
 
 See [values.yaml for Immich](../kubernetes/apps/immich/values.yaml) for an example.
+
+---
+
+## etcd snapshots to RustFS
+
+See [./etcd-snapshots.md](./etcd-snapshots.md)
 
 ---
 
