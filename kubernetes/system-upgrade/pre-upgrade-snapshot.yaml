@@ -13,6 +13,10 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      # k3s etcd-snapshot talks to the local server on 127.0.0.1:6443.
+      # chroot does not switch network namespace, so use the host's network
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       nodeSelector:
         node-role.kubernetes.io/control-plane: "true"
       tolerations:

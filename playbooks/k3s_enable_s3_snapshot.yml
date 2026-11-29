@@ -2,15 +2,41 @@
 - name: Configure etcd snapshots on S3 (RustFS)
   hosts: k3s_master
   become: true
+  # Restart one server at a time
+  serial: 1
   vars:
-    drop_in_dir: /etc/rancher/k3s/config.yaml.d/etcd-snapshot-s3-patch.yaml
-    src_file: "{{ playbook_dir }}/../kubernetes/system-configuration/drop-in-config-k3s/etcd-snapshot-s3.yaml"
+    drop_in_dir: /etc/rancher/k3s/config.yaml.d
+    drop_in_file: "{{ drop_in_dir }}/etcd-snapshot-s3-patch.yaml"
+    src_file: "{{ playbook_dir }}/../kubernetes/system-configuration/drop-in-config-k3s/etcd-snapshot-s3-patch.yaml"
   tasks:
+    - name: Ensure drop-in directory exists
+      ansible.builtin.file:
+        path: "{{ drop_in_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
     - name: Write drop-in config
       ansible.builtin.copy:
         src: "{{ src_file }}"
-        dest: "{{ drop_in_dir }}"
+        dest: "{{ drop_in_file }}"
         force: true
         owner: root
         group: root
         mode: "0644"
+      notify: Restart k3s
+  handlers:
+    - name: Restart k3s
+      ansible.builtin.systemd:
+        name: k3s
+        state: restarted
+      notify: Wait for k3s API server
+    - name: Wait for k3s API server
+      ansible.builtin.uri:
+        url: https://127.0.0.1:6443/readyz
+        validate_certs: false
+        status_code: [200, 401]
+      register: k3s_readyz
+      retries: 30
+      delay: 10
+      until: k3s_readyz.status in [200, 401]
