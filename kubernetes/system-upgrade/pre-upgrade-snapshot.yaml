@@ -23,7 +23,7 @@ spec:
         - operator: Exists
       containers:
         - name: snapshot
-          image: alpine:3.22
+          image: alpine:3.24
           securityContext:
             privileged: true
           command: ["chroot", "/host"]
