@@ -4,4 +4,3 @@ etcd-s3: true
 etcd-s3-config-secret: k3s-etcd-snapshot-s3-config
 etcd-snapshot-schedule-cron: "0 */12 * * *"
 etcd-snapshot-retention: 5 # local snapshots retention
-etcd-s3-retention: 30 # 3 nodes, 10 snapshots each

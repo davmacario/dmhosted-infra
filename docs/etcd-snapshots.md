@@ -72,6 +72,7 @@ To enable and configure S3 as backend:
      etcd-s3-access-key: <access key>
      etcd-s3-secret-key: <secret key>
      etcd-s3-insecure: "true" # accessing it via IP
+     etcd-s3-retention: 30 # 3 nodes x 10 snapshots each
    ```
 
 3. To enable S3 for snapshots, it is possible to use a [drop-in config](https://docs.k3s.io/installation/configuration#value-merge-behavior):
@@ -82,7 +83,6 @@ To enable and configure S3 as backend:
    etcd-s3-config-secret: k3s-etcd-snapshot-s3-config
    etcd-snapshot-schedule-cron: "0 */12 * * *"
    etcd-snapshot-retention: 5 # local copies
-   etcd-s3-retention: 30 # 3 nodes x 10 snapshots each
    ```
 
    This is part of the Ansible playbook [`k3s_enable_s3_snapshot.yml`](../playbooks/k3s_enable_s3_snapshot.yml), and the copied config is found [here](../kubernetes/system-configuration/drop-in-config-k3s/etcd-snapshot-s3-patch.yaml).
@@ -91,11 +91,15 @@ To enable and configure S3 as backend:
 
 ## 2. Pre-upgrade snapshot
 
-Take the snapshot in an Argo CD **PreSync hook** of the `system-upgrade` application, not in a SUC `prepare` step.
-A `prepare` step runs after the new Plan is already stored in etcd: restoring that snapshot would bring back the new Plan, and SUC would immediately upgrade the nodes again.
-A PreSync hook runs before Argo CD applies the new Plan, so the snapshot contains the old one.
+Upgrades are performed via the K3s System Upgrade Controller, and new version are rolled out by means of an ArgoCD sync that bumps the "desired" K3s version.
+As a way to easily rollback from failed K3s system upgrades, it is possible to ensure that before syncing such update in the `system-upgrade` app, ArgoCD launches a **pre-sync hook** that triggers a snapshot.
 
-Add `kubernetes/system-upgrade/pre-upgrade-snapshot.yaml` and list it in the [kustomization](../kubernetes/system-upgrade/kustomization.yaml):
+> [!NOTE]
+>
+> Running the snapshot as a `prepare` step is not the right way, as `prepare` steps run after the new Plan is already stored in etcd: restoring that snapshot would bring back the new Plan, and SUC would immediately upgrade the nodes again.
+> A pre-sync hook runs before Argo CD applies the new Plan, so the snapshot contains the old one.
+
+This snapshot will be triggered via a K8s `Job` - `kubernetes/system-upgrade/pre-upgrade-snapshot.yaml`, included in the [kustomization](../kubernetes/system-upgrade/kustomization.yaml):
 
 ```yaml
 apiVersion: batch/v1
@@ -105,7 +109,7 @@ metadata:
   namespace: system-upgrade
   annotations:
     argocd.argoproj.io/hook: PreSync
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
   backoffLimit: 0
   template:
@@ -132,21 +136,20 @@ spec:
             path: /
 ```
 
-The hook runs on every sync of the application, even a no-op one; the extra snapshots are covered by `etcd-snapshot-retention`.
-If the Job fails, the sync stops and no upgrade starts.
+The hook runs on every sync of the application, even a no-op one, and in any case the snapshots are covered by the retention policy.
+If the Job fails, the sync stops and no upgrade starts (see `hook` and `hook-delete-policy`).
 
 ## Restore runbook
 
-Restores the whole cluster to the state of an etcd snapshot (see [K3s docs](https://docs.k3s.io/datastore/backup-restore)).
-Use the K3s version that was running when the snapshot was taken.
+These are the steps to restore the whole cluster to the state of an etcd snapshot (see [K3s docs](https://docs.k3s.io/datastore/backup-restore)).
 
 1. Revert the K3s PR on `main` so Argo CD does not re-apply the newer Plan.
 2. Stop K3s on **all** servers: `sudo systemctl stop k3s`.
 3. On all servers, put back the old binary (the techno_tim roles install it to `/usr/local/bin/k3s`):
 
    ```bash
-   VERSION=v1.36.4+k3s1
-   sudo curl -fLo /usr/local/bin/k3s "https://github.com/k3s-io/k3s/releases/download/${VERSION//+/%2B}/k3s"
+   OLD_VERSION=v1.36.4+k3s1
+   sudo curl -fLo /usr/local/bin/k3s "https://github.com/k3s-io/k3s/releases/download/${OLD_VERSION//+/%2B}/k3s"
    sudo chmod +x /usr/local/bin/k3s
    ```
 
