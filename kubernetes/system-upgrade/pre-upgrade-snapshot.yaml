@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  generateName: pre-upgrade-etcd-snapshot-
+  name: pre-upgrade-etcd-snapshot
   namespace: system-upgrade
   annotations:
     argocd.argoproj.io/hook: PreSync
