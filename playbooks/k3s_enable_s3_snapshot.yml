@@ -1,0 +1,16 @@
+---
+- name: Configure etcd snapshots on S3 (RustFS)
+  hosts: k3s_master
+  become: true
+  vars:
+    drop_in_dir: /etc/rancher/k3s/config.yaml.d/etcd-snapshot-s3-patch.yaml
+    src_file: "{{ playbook_dir }}/../kubernetes/system-configuration/drop-in-config-k3s/etcd-snapshot-s3.yaml"
+  tasks:
+    - name: Write drop-in config
+      ansible.builtin.copy:
+        src: "{{ src_file }}"
+        dest: "{{ drop_in_dir }}"
+        force: true
+        owner: root
+        group: root
+        mode: "0644"

@@ -1,0 +1,33 @@
+# Used to run etcd snapshot before any system upgrade using ArgoCD PreSync hooks
+# See docs/etcd-snapshots.md
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pre-upgrade-etcd-snapshot
+  namespace: system-upgrade
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: snapshot
+          image: alpine:3.22
+          securityContext:
+            privileged: true
+          command: ["chroot", "/host"]
+          args: ["k3s", "etcd-snapshot", "save", "--name", "pre-upgrade"]
+          volumeMounts:
+            - name: host
+              mountPath: /host
+      volumes:
+        - name: host
+          hostPath:
+            path: /
