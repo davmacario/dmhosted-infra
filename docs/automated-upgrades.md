@@ -1,5 +1,5 @@
 ---
-d: automated-upgrades
+id: automated-upgrades
 author: Davide Macario
 date: 2026-09-20
 tags:
