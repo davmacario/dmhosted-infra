@@ -1,0 +1,7 @@
+# Drop-in config for k3s on master nodes, enables etcd snapshots on S3
+#   /etc/rancher/k3s/config.yaml.d/etcd-snapshot-s3.yaml
+etcd-s3: true
+etcd-s3-config-secret: k3s-etcd-snapshot-s3-config
+etcd-snapshot-schedule-cron: "0 */12 * * *"
+etcd-snapshot-retention: 5 # local snapshots retention
+etcd-s3-retention: 30 # 3 nodes, 10 snapshots each

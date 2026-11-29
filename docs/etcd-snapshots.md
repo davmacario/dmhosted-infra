@@ -81,11 +81,11 @@ To enable and configure S3 as backend:
    etcd-s3: true
    etcd-s3-config-secret: k3s-etcd-snapshot-s3-config
    etcd-snapshot-schedule-cron: "0 */12 * * *"
-   etcd-snapshot-retention: 3
-   etcd-s3-retention: 15 # 3 nodes x 5 snapshots each
+   etcd-snapshot-retention: 5 # local copies
+   etcd-s3-retention: 30 # 3 nodes x 10 snapshots each
    ```
 
-   This is part of the Ansible playbook [`k3s_enable_s3_snapshot.yml`](../playbooks/k3s_enable_s3_snapshot.yml). <!--TODO-->
+   This is part of the Ansible playbook [`k3s_enable_s3_snapshot.yml`](../playbooks/k3s_enable_s3_snapshot.yml), and the copied config is found [here](../kubernetes/system-configuration/drop-in-config-k3s/etcd-snapshot-s3-patch.yaml).
 
 4. Verify: `sudo k3s etcd-snapshot save --name manual-test` on one server, then `sudo k3s etcd-snapshot ls` should list it with an `s3://` location, and the object should appear in RustFS.
 
