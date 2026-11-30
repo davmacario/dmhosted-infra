@@ -179,6 +179,11 @@
       "addLabels": ["platform"]
     },
     {
+      "description": "fluent-bit-collector chart metadata points at the app repo: use the Helm charts repo for source and release notes",
+      "matchPackageNames": ["ghcr.io/fluent/helm-charts/fluent-bit-collector"],
+      "sourceUrl": "https://github.com/fluent/helm-charts"
+    },
+    {
       "matchFileNames": [
         "kubernetes/argocd-apps/forgejo.yaml",
         "kubernetes/apps/forgejo/**"
