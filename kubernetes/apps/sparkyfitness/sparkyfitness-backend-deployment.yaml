@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sparkyfitness-backend
-          image: codewithcj/sparkyfitness_server:v1.12.1
+          image: codewithcj/sparkyfitness_server:v1.13.1
           env:
             - name: SPARKY_FITNESS_LOG_LEVEL
               value: WARN
