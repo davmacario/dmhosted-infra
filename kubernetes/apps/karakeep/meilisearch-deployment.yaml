@@ -17,9 +17,11 @@ spec:
     spec:
       containers:
         - name: meilisearch
-          image: getmeili/meilisearch:v1.41.0
+          image: getmeili/meilisearch:v1.60.0
           env:
             - name: MEILI_NO_ANALYTICS
+              value: "true"
+            - name: MEILI_UPGRADE_DB
               value: "true"
           volumeMounts:
             - mountPath: /meili_data
