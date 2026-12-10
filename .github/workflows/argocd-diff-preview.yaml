@@ -13,6 +13,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Argo CD Helm chart installed in the ephemeral cluster
+      # NOTE: not necessarily the same version as argo in the cluster
+      # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
+      ARGOCD_CHART_VERSION: "10.20.8"
     permissions:
       contents: read
       pull-requests: write
@@ -56,6 +61,7 @@ jobs:
             -v "$(pwd)/pull-request/.github/argocd-diff-preview/values.yaml:/argocd-config/values.yaml" \
             -e TIMEOUT=360 \
             -e CONCURRENCY=5 \
+            -e ARGOCD_CHART_VERSION \
             -e TARGET_BRANCH=refs/pull/${{ github.event.number }}/merge \
             -e REPO=${{ github.repository }} \
             dagandersen/argocd-diff-preview:v0.2.14

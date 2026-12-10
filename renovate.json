@@ -12,7 +12,8 @@
     "inventory/group_vars/k3s_cluster.yml",
     "kubernetes/**",
     "docker/**",
-    "README.md"
+    "README.md",
+    ".github/workflows/argocd-diff-preview.yaml"
   ],
   "ignorePaths": [
     "**/test/**",
@@ -67,6 +68,16 @@
       "autoReplaceStringTemplate": "- https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v{{{newValue}}}/cnpg-{{{newValue}}}.yaml"
     },
     {
+      "description": "Argo CD Helm chart used by argocd-diff-preview",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/argocd-diff-preview\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) registryUrl=(?<registryUrl>\\S+)\\n\\s*[\\w-]+: \"?(?<currentValue>[^\"\\s]+)\"?"
+      ]
+    },
+    {
       "description": "README Kubernetes badge (shows the K3s version without the +k3sN suffix)",
       "customType": "regex",
       "managerFilePatterns": ["/^README\\.md$/"],
@@ -92,7 +103,8 @@
     {
       "matchFileNames": [
         "kubernetes/argocd-apps/argocd.yaml",
-        "kubernetes/argocd/**"
+        "kubernetes/argocd/**",
+        ".github/workflows/argocd-diff-preview.yaml"
       ],
       "groupName": "argocd",
       "addLabels": ["platform"]
