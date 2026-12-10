@@ -17,7 +17,7 @@ jobs:
       # Argo CD Helm chart installed in the ephemeral cluster
       # NOTE: not necessarily the same version as argo in the cluster
       # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
-      ARGOCD_CHART_VERSION: "10.20.8"
+      ARGOCD_CHART_VERSION: "10.20.9"
     permissions:
       contents: read
       pull-requests: write
