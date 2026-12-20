@@ -46,12 +46,14 @@
         "/^kubernetes/argocd/kustomization\\.yaml$/",
         "/^kubernetes/cloudnativepg/kustomization\\.ya?ml$/",
         "/^kubernetes/apps/vaultwarden/values\\.yaml$/",
-        "/^kubernetes/longhorn/values\\.yaml$/"
+        "/^kubernetes/longhorn/values\\.yaml$/",
+        "/^kubernetes/csi-snapshotter/kustomization\\.ya?ml$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[\\w-]+: \"?(?<currentValue>[^\"\\s/]+)\"?(?:\\n|$)",
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- https://\\S+/releases/download/(?<currentValue>[^/]+)/",
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- https://\\S+/(?<currentValue>[^/]+)/manifests/install.yaml"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- https://\\S+/(?<currentValue>[^/]+)/manifests/install.yaml",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*- https://\\S+\\?ref=(?<currentValue>[^\\s/]+)"
       ]
     },
     {
