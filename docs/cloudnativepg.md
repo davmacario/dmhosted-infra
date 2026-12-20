@@ -445,6 +445,42 @@ spec:
 
 See [docs](https://cloudnative-pg.io/plugin-barman-cloud/docs/usage/#restoring-a-cluster).
 
+## Upgrading Postgres version
+
+This section explains how to upgrade the version of PostgreSQL running inside a DB cluster.
+
+CNPG supports 3 methods to perform upgrades:
+
+- **Logical dump/restore**: offline upgrade, setting up a new cluster that initializes using the `initdb` bootstrap method pointing to an existing source cluster (the old instance).
+- **Native logical replication**: online upgrade, setting up the new cluster as logical replica of the old one, using `Publication` and `Subscription` resources (CRDs).
+- **Physical upgrade via `pg_upgrade`**: offline, in-place upgrade, triggered by simply bumping the major version of the DB in the Cluster definition (ensuring same base image).
+
+> [!WARNING]
+>
+> It is not possible to restore a `Backup` taken with an older PostgreSQL version!
+
+See [here](https://cloudnative-pg.io/docs/1.29/postgres_upgrades/) for the docs
+
+> [!NOTE]
+>
+> How to select the method?
+>
+> - If no downtime is tolerated -> Native logical replication
+> - If downtime is tolerated, and new image version has the same base image -> Physical upgrade
+> - If downtime is tolerated, and new image is not based on the same -> Logical dump/restore
+>
+> **Always [take a backup](#backing-up-cnpg-clusters) before upgrading**, and consider taking a _logical dump_:
+>
+> ```bash
+> PRIMARY_INSTANCE="$(kubectl get cluster <cluster-name> -n <ns> -o jsonpath='{.status.currentPrimary}')"
+> # Take custom-format dump
+> k exec -n <ns> "$PRIMARY" -c postgres -- pg_dump -Fc <db-name> > backup.dump
+> ```
+
+> [!NOTE]
+>
+> The upgrade described in [postgres-major-version-upgrade-cnpg.md](./postgres-major-version-upgrade-cnpg.md) follows the "logical dump/restore" method, as upgrading from v15 to v18 was not supported using `pg_upgrade`.
+
 ---
 
 ## Links
@@ -452,3 +488,4 @@ See [docs](https://cloudnative-pg.io/plugin-barman-cloud/docs/usage/#restoring-a
 - [Video - Mischa Van Den Burg](https://youtu.be/g59ki9z2SO8?si=eYjnJsvVTPfIQN2K)
 - [CNPG Cluster API definition](https://cloudnative-pg.io/docs/1.28/cloudnative-pg.v1/#cluster)
 - [CNPG in the Homelab with Longhorn](https://medium.com/@camphul/cloudnative-pg-in-the-homelab-with-longhorn-b08c40b85384)
+- [CNPG - Major Postgres Version Upgrades](https://cloudnative-pg.io/docs/1.29/postgres_upgrades/)

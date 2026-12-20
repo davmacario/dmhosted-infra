@@ -6,7 +6,7 @@ controllers:
         image:
           # Deployed immich version - see https://github.com/immich-app/immich/releases
           # renovate: datasource=github-releases depName=immich-app/immich
-          tag: v3.4.3
+          tag: v4.0.0
         env:
           REDIS_HOSTNAME: '{{ printf "%s-valkey" .Release.Name }}'
           IMMICH_MACHINE_LEARNING_URL: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
@@ -28,7 +28,7 @@ controllers:
           limits:
             cpu: 2000m
             memory: 3072Mi
-    replicas: 1
+    replicas: 0
     strategy: RollingUpdate
 
 immich:

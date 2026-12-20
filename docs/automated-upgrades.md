@@ -102,6 +102,9 @@ Applications use the same Renovate CronJob and [renovate.json](../renovate.json)
 - **Labels**: `app` for `kubernetes/apps/*` and `docker/*`, `platform` for the rest of the cluster infrastructure, `system` for the [system components](#system-components), `k3s` for K3s, and `storage` for CSI.
   The system-component rules come last in `packageRules`, so they override the app rules.
 - **Versions outside images and charts** (remote kustomize URLs, the Karakeep ConfigMap, Helm values whose image keys don't end in `image`, like Longhorn's `image.longhorn.engine`) need a `# renovate: datasource=<datasource> depName=<name>` comment above the line, picked up by a **custom regex manager**.
+- **CloudNativePG**: a dedicated regex manager picks up the Cluster `imageName` and extension `image.reference` images (`ghcr.io/cloudnative-pg/*`); a `# renovate: datasource=docker depName=<image>` comment above extension images is kept for readability only.
+  The `Database` extension `version` needs `# renovate: datasource=docker depName=<extension image> extractVersion=^(?<version>\d+\.\d+\.\d+)-<pg major>-trixie$` above it, so it follows the same image tags as the extension image.
+  PostgreSQL major bumps wait for Dependency Dashboard approval: the extension image tag (e.g. `-18-`) must be changed by hand at the same time.
 - **docker/**: `docker/blog-backup` is in the `dmhosted-blog` group, so the blog image is bumped in Kubernetes and Compose together.
   Merging a PR does not deploy Compose stacks: run `docker compose pull && docker compose up -d` on the host.
   - Note that this does not apply for Cloudflared...

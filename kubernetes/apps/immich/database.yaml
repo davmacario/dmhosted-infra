@@ -12,7 +12,7 @@ spec:
   inheritedMetadata:
     labels:
       app: immich
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-minimal-trixie
   imagePullPolicy: IfNotPresent
   instances: 3
   storage:
@@ -44,12 +44,13 @@ spec:
       - name: pgvector
         image:
           # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
         barmanObjectName: rustfs-store
+        serverName: immich-db-19
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -62,8 +63,8 @@ spec:
     name: immich-db
   extensions:
     - name: vector
-      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)-18-trixie$
-      version: "0.8.7"
+      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)-19-trixie$
+      version: "1.0.0"
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
