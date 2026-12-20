@@ -31,11 +31,10 @@ spec:
     namespace: monitoring
   syncPolicy:
     automated:
-      prune: false # TEMPORARY: set back to true once prometheus-operator-crds owns the CRDs
+      prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      # The chart CRDs exceed the client-side apply annotation size limit
       - ServerSideApply=true
     retry:
       limit: 5
