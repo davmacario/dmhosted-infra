@@ -68,6 +68,24 @@
       "autoReplaceStringTemplate": "- https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v{{{newValue}}}/cnpg-{{{newValue}}}.yaml"
     },
     {
+      "description": "CloudNativePG images: Cluster `imageName` and extension `image.reference` (the kubernetes manager only reads `image:` keys)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "imageName: (?<depName>ghcr\\.io/cloudnative-pg/[^\\s:@]+):(?<currentValue>[^\\s@\"]+)",
+        "reference: (?<depName>ghcr\\.io/cloudnative-pg/[^\\s:@]+):(?<currentValue>[^\\s@\"]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "CloudNativePG Database extension `version`, tracked from the extension image tags via extractVersion",
+      "customType": "regex",
+      "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\n\\s*version: \"?(?<currentValue>[^\"\\s]+)\"?"
+      ]
+    },
+    {
       "description": "Argo CD Helm chart used by argocd-diff-preview",
       "customType": "regex",
       "managerFilePatterns": [
@@ -427,6 +445,13 @@
       "groupName": "system-upgrade-controller",
       "minimumReleaseAge": "3 days",
       "addLabels": ["system"]
+    },
+    {
+      "description": "PostgreSQL major upgrades need a matching extension image (e.g. pgvector `-18-` tag) and a CNPG major upgrade: approve from the dashboard",
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["database"]
     },
     {
       "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
