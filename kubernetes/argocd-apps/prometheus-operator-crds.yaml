@@ -1,0 +1,40 @@
+# Prometheus Operator CRDs (ServiceMonitor, PrometheusRule, ...), split out of
+# kube-prometheus-stack (`crds.enabled: false` there) so they can be installed
+# ensuring dependencies are met for other applications.
+# NOTE: keep the operator version in step with kube-prometheus-stack (see
+# monitoring.yaml); Renovate groups both charts in the `monitoring` group.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus-operator-crds
+  namespace: argocd
+  labels:
+    name: monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus-operator-crds
+    targetRevision: 34.0.0
+    helm:
+      releaseName: prometheus-operator-crds
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      # Never delete CRDs: that would delete every ServiceMonitor/PrometheusRule
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - Prune=false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

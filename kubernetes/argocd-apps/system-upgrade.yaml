@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: system-upgrade
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:

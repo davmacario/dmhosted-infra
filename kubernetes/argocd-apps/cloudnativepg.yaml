@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: cloudnativepg
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
 spec:
   project: default
   source:
@@ -17,9 +19,18 @@ spec:
     server: https://kubernetes.default.svc
     namespace: cnpg-system
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=false
       # Mandatory: the clusters.postgresql.cnpg.io CRD is ~658 KiB, far beyond
       # the 262 KiB limit for the client-side last-applied-configuration
       # annotation. This also matches the original `kubectl apply --server-side`.
       - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

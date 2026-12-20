@@ -294,6 +294,7 @@
     {
       "matchFileNames": [
         "kubernetes/argocd-apps/monitoring.yaml",
+        "kubernetes/argocd-apps/prometheus-operator-crds.yaml",
         "kubernetes/monitoring/kube-prometheus/**"
       ],
       "groupName": "monitoring",

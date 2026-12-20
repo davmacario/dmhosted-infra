@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: default
   sources:
@@ -29,9 +31,15 @@ spec:
     namespace: monitoring
   syncPolicy:
     automated:
-      prune: true
+      prune: false # TEMPORARY: set back to true once prometheus-operator-crds owns the CRDs
       selfHeal: true
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true
       # The chart CRDs exceed the client-side apply annotation size limit
       - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

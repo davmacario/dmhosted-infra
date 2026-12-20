@@ -155,6 +155,15 @@
                 password: "{{ argocd_repo_password }}"
           no_log: true
 
+        # The `argocd` Application only syncs this patch in a later wave, but the
+        # Application health check it contains is what makes the root app wait
+        # between sync waves: apply it now. Server-side apply only merges these
+        # keys into the existing argocd-cm.
+        - name: Apply Argo CD settings (Application health check for sync waves)
+          ansible.builtin.command:
+            cmd: k3s kubectl apply --server-side --field-manager=bootstrap -f -
+            stdin: "{{ lookup('ansible.builtin.file', repo_root + '/kubernetes/argocd/argocd-cm-patch.yaml') }}"
+
         - name: Apply root app
           ansible.builtin.command:
             cmd: k3s kubectl apply -f -

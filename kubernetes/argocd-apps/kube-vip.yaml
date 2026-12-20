@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: kube-vip
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
 spec:
   project: default
   sources:
