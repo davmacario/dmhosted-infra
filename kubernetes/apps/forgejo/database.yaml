@@ -34,8 +34,8 @@ spec:
     extensions:
       - name: pgvector
         image:
-          # renovate: suite=trixie-pgdg depName=postgresql-18-pgvector
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.5-18-trixie
+          # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
@@ -53,8 +53,8 @@ spec:
     name: forgejo-db
   extensions:
     - name: vector
-      # renovate: suite=trixie-pgdg depName=postgresql-18-pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)
-      version: "0.8.5"
+      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)-18-trixie$
+      version: "0.8.7"
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
