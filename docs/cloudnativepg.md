@@ -166,6 +166,16 @@ demo-cluster-2  0/6059E18    Standby (async)   OK      BestEffort  1.28.1       
 demo-cluster-3  0/6059E18    Standby (async)   OK      BestEffort  1.28.1           overvecht
 ```
 
+The `cnpg` plugin also allows for a handy way to connect to the DB using `psql`:
+
+```bash
+k cnpg psql -n <namespace> <cluster-name>
+```
+
+> [!NOTE]
+>
+> By default, this will use the `postgresql` user and not select a DB
+
 ### Testing DB usability
 
 To open a shell inside one of the DB containers, run:
