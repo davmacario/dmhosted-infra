@@ -20,3 +20,12 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=false
+    # Child apps are ordered by sync wave and the root sync waits for each wave
+    # to be Healthy (see argocd-cm-patch.yaml): keep retrying while a wave is
+    # still converging instead of giving up
+    retry:
+      limit: -1
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

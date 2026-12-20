@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: renovate
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
@@ -15,5 +17,14 @@ spec:
     server: https://kubernetes.default.svc
     namespace: renovate
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=false
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

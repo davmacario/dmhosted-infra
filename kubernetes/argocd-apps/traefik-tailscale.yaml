@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: traefik-tailscale
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   project: default
   sources:
@@ -30,5 +32,14 @@ spec:
     server: https://kubernetes.default.svc
     namespace: traefik-tailscale
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

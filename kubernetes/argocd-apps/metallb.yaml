@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: metallb
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
 spec:
   project: default
   sources:
@@ -40,8 +42,11 @@ spec:
       jqPathExpressions:
         - .webhooks[].clientConfig.caBundle
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true
       - RespectIgnoreDifferences=true
     # The IPAddressPool/L2Advertisement go through the controller's webhook,
     # which is unavailable until the controller is ready

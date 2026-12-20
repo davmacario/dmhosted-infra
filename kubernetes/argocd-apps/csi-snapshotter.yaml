@@ -6,7 +6,7 @@ metadata:
   labels:
     name: csi-snapshotter
   annotations:
-    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-wave: "-5"
 spec:
   project: default
   source:
@@ -23,3 +23,9 @@ spec:
     syncOptions:
       - CreateNamespace=false
       - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

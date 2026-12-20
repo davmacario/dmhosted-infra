@@ -18,3 +18,29 @@ data:
   ### SourceHydrator commit author name (optional).
   commit.author.name: "Argo CD"
   commit.author.email: "argo-cd@dmhosted.com"
+
+  ### Health check for Application resources (app-of-apps sync waves)
+  # Argo CD >= 1.8 has no built-in health check for Applications, so the root
+  # app considers each child healthy as soon as it is created and does not wait
+  # between sync waves. This makes the root app wait for each child to report
+  # Healthy before moving to the next wave (see docs/argocd.md).
+  # Manual-sync apps (kube-vip, system-upgrade) never gate a wave: on a fresh
+  # cluster they would stay Missing forever.
+  # NOTE: also applied by playbooks/k3s_install.yml before the root app, so the
+  # waves work on the very first sync.
+  resource.customizations.health.argoproj.io_Application: |
+    hs = {}
+    hs.status = "Progressing"
+    hs.message = ""
+    if obj.spec.syncPolicy == nil or obj.spec.syncPolicy.automated == nil then
+      hs.status = "Healthy"
+      hs.message = "Manual sync: not gating sync waves"
+      return hs
+    end
+    if obj.status ~= nil and obj.status.health ~= nil then
+      hs.status = obj.status.health.status
+      if obj.status.health.message ~= nil then
+        hs.message = obj.status.health.message
+      end
+    end
+    return hs

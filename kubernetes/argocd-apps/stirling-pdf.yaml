@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: stirling-pdf
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   sources:
@@ -17,7 +19,6 @@ spec:
     - repoURL: https://github.com/davmacario/dmhosted-infra
       targetRevision: main
       ref: values
-
     - repoURL: https://github.com/davmacario/dmhosted-infra
       targetRevision: main
       path: kubernetes/apps/stirling-pdf
@@ -31,4 +32,10 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

@@ -362,6 +362,40 @@ What this means is, I have defined a "main" `root` Application (defined [here](.
 
 This way, to enroll/deploy a new application, it's enough to create a YAML for the Application resource and add it in the argocd-apps directory, so that ArgoCD can pick it up.
 
+### Dependencies between Applications (sync waves)
+
+Many Applications need CRDs or resources created by others (e.g., almost everything needs `SealedSecret`, `Certificate` and `IngressRoute`, databases need CNPG, PVCs need Longhorn).
+To be able to rebuild the whole cluster in one go (i.e., Ansible bootstraps Argo CD and applies the root app, and everything else converges on its own), the child Applications are ordered with the `argocd.argoproj.io/sync-wave` annotation:
+
+| Wave | Applications | Depends on |
+| ---- | ------------ | ---------- |
+| `-5` | sealed-secrets, prometheus-operator-crds, csi-snapshotter, kube-vip | nothing |
+| `-4` | cert-manager, metallb, tailscale-operator, system-configuration | SealedSecrets |
+| `-3` | traefik, cloudnativepg, democratic-csi, cloudflare-tunnel | cert-manager (`Certificate`; the barman-cloud plugin too), ServiceMonitor CRDs, MetalLB (LoadBalancer IP) |
+| `-2` | traefik-tailscale, longhorn, networking, external-dns-cloudflare, argocd | Traefik CRDs (`IngressRoute`, `Middleware`), tailscale `ProxyGroup` |
+| `-1` | monitoring, monitoring-loki, fluent-bit | Longhorn StorageClasses, Traefik, cert-manager |
+| `0`  | everything in `kubernetes/apps/`, renovate, system-upgrade | CNPG, Longhorn, Traefik, cert-manager, SealedSecrets |
+
+When adding a new Application, pick the **lowest wave whose dependencies are all in earlier waves**.
+
+Things that make this work:
+
+- **Application health check** (in [argocd-cm-patch.yaml](../kubernetes/argocd/argocd-cm-patch.yaml)): since v1.8, Argo CD has no health check for `Application` resources, so the root app would consider each child healthy as soon as it is created, and not wait between waves.
+  The custom Lua health check reports the child's own health instead.
+  Manual-sync Applications (kube-vip, system-upgrade) are always reported as Healthy, so that they never block a wave (on a fresh cluster they would stay `Missing` forever).
+  The same patch is applied by the Ansible bootstrap (`playbooks/k3s_install.yml`) right before the root app, as the `argocd` Application itself only syncs in wave `-2`.
+- **Automated sync**: an Application that is not automated never syncs on a fresh cluster.
+  Infrastructure Applications use `automated` with `prune: false` (deletions require a manual sync, so a bad commit can't wipe CRDs or volumes); user apps also prune.
+  kube-vip (serves the API server VIP) and system-upgrade (syncing a new Plan starts a k3s upgrade) are manual on purpose.
+- **Prometheus Operator CRDs in their own Application** (`prometheus-operator-crds`): with the CRDs bundled in kube-prometheus-stack there would be a cycle (Traefik/Longhorn need `ServiceMonitor`, while the monitoring stack needs Traefik/Longhorn).
+  Keep its chart version in step with kube-prometheus-stack (Renovate groups them).
+- **`retry`** on every automated Application, for in-app ordering issues (e.g., `ClusterIssuer`s or MetalLB pools going through a webhook that is not ready yet), and unlimited retries on the root app, so it keeps going while a wave converges.
+- **`CreateNamespace=true`** wherever the namespace is not part of the synced manifests.
+
+> [!WARNING]
+>
+> Trade-off: if an Application in an early wave becomes `Degraded` (e.g., Longhorn), syncs of the root app stop at that wave, so changes to Applications in later waves (including newly added ones) are applied only once it recovers.
+
 ## Configuring ArgoCD
 
 It is best to use a declarative setup for configuring the settings, as the default deployment for the Server does not use any persistent storage.

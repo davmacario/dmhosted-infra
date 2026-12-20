@@ -1,3 +1,8 @@
+# CRDs are installed by the prometheus-operator-crds Application (first sync
+# wave), see kubernetes/argocd-apps/prometheus-operator-crds.yaml
+crds:
+  enabled: false
+
 # Custom values for kube-prometheus-stack (v90.4.0)
 nameOverride: ""
 

@@ -5,6 +5,8 @@ metadata:
   namespace: argocd
   labels:
     name: tailscale-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "-4"
 spec:
   project: default
   sources:
@@ -26,5 +28,14 @@ spec:
     server: https://kubernetes.default.svc
     namespace: tailscale
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
