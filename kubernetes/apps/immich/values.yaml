@@ -9,7 +9,7 @@ controllers:
           tag: v4.0.0
         env:
           REDIS_HOSTNAME: '{{ printf "%s-valkey" .Release.Name }}'
-          IMMICH_MACHINE_LEARNING_URL: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
+          IMMICH_CONFIG_MACHINE_LEARNING_URLS: '{{ printf "http://%s-machine-learning:3003" .Release.Name }}'
           # Env vars to connect to database (cnpg cluster)
           DB_HOSTNAME: immich-db-rw
           DB_DATABASE_NAME: immich
