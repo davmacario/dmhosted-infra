@@ -35,7 +35,7 @@ spec:
       - name: pgvector
         image:
           # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.5-18-trixie
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
@@ -54,7 +54,7 @@ spec:
   extensions:
     - name: vector
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)-18-trixie$
-      version: "0.8.5"
+      version: "0.8.7"
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
