@@ -44,6 +44,7 @@
         "/^kubernetes/apps/karakeep/karakeep-configuration\\.yaml$/",
         "/^kubernetes/apps/immich/values\\.yaml$/",
         "/^kubernetes/argocd/kustomization\\.yaml$/",
+        "/^kubernetes/cloudnativepg/kustomization\\.ya?ml$/",
         "/^kubernetes/apps/vaultwarden/values\\.yaml$/",
         "/^kubernetes/longhorn/values\\.yaml$/"
       ],
