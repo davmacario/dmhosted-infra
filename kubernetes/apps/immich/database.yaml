@@ -50,6 +50,7 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: rustfs-store
+        serverName: immich-db-19
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
