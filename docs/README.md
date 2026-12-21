@@ -21,12 +21,14 @@ This directory contains write-ups covering the setup, configuration, and mainten
 - [Automated Upgrades](./automated-upgrades.md): unattended upgrades of K3s and core infra components (MetalLB, Kube VIP)
 - [ArgoCD](./argocd.md): enabling GitOps
 - [Sealed Secrets](./sealed-secrets.md): managing secrets in a GitOps way
+- [etcd Snapshots to RustFS](./etcd-snapshots.md): K3s etcd snapshots on S3-compatible storage for disaster recovery
 
 ## Operations & CI/CD
 
 - [CI-CD Configuration](./ci-cd.md): GitHub workflows, including Argo CD diff previews on PRs
 - [Application Upgrade Strategy](./application-upgrades.md): automated version-bump PRs for apps and Helm charts
 - [Autoscaling Workloads](./autoscaling.md): HorizontalPodAutoscaler and VerticalPodAutoscaler
+- [Reducing CPU Requests](./reducing-cpu-requests.md): right-sizing CPU requests from Prometheus usage data to tolerate a node failure
 - [Security Hardening for Containers in Kubernetes](./security-hardening.md)
 
 ## Networking & Tailscale
