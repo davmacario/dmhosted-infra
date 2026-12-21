@@ -115,6 +115,15 @@
         "\\[!\\[Argo CD\\]\\([^)]+\\)\\]\\([^)]+\\) <!-- renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) version=(?<currentValue>\\S+) -->"
       ],
       "autoReplaceStringTemplate": "[![Argo CD](https://img.shields.io/badge/Argo%20CD-{{{newValue}}}-EF7B4D?logo=argo&logoColor=white)](./kubernetes/argocd/kustomization.yaml) <!-- renovate: datasource={{{datasource}}} depName={{{depName}}} version={{{newValue}}} -->"
+    },
+    {
+      "description": "Firefly III: Docker tags are `version-X.Y.Z`; strip the prefix so release notes match the `vX.Y.Z` tags of firefly-iii/firefly-iii",
+      "customType": "regex",
+      "managerFilePatterns": ["/^kubernetes/apps/firefly-iii/core\\.yaml$/"],
+      "matchStrings": ["image: fireflyiii/core:version-(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "fireflyiii/core",
+      "extractVersionTemplate": "^version-(?<version>\\d+\\.\\d+\\.\\d+)$"
     }
   ],
   "docker-compose": {
@@ -199,9 +208,15 @@
       "addLabels": ["app"]
     },
     {
-      "description": "Firefly III tags are prefixed with `version-`",
+      "description": "Firefly III: tracked by the custom regex manager (see customManagers); release notes from the app repo",
       "matchPackageNames": ["fireflyiii/core"],
-      "versioning": "regex:^version-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+      "sourceUrl": "https://github.com/firefly-iii/firefly-iii"
+    },
+    {
+      "description": "Avoid duplicate detection of fireflyiii/core by the kubernetes manager",
+      "matchManagers": ["kubernetes"],
+      "matchPackageNames": ["fireflyiii/core"],
+      "enabled": false
     },
     {
       "matchFileNames": [
