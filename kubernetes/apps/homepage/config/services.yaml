@@ -170,7 +170,7 @@
 
     - Router:
         icon: si-ziggo
-        href: https://router.local.dmhosted.com/
+        href: https://router.internal.dmhosted.com/
         description: Ziggo router (Utrecht)
 
     - Traefik (primary instance):
