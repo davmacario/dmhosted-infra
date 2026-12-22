@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://guerzon.github.io/vaultwarden
       chart: vaultwarden
-      targetRevision: 0.46.4
+      targetRevision: 0.46.5
       helm:
         valueFiles:
           - $values/kubernetes/apps/vaultwarden/values.yaml
