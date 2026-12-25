@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://helm.traefik.io/traefik
       chart: traefik
-      targetRevision: 43.3.1
+      targetRevision: 43.4.0
       helm:
         # Traefik CRDs are owned by the primary traefik instance.
         skipCrds: true
