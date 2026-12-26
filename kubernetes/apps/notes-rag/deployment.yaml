@@ -85,3 +85,8 @@ spec:
         - name: persistent-data
           persistentVolumeClaim:
             claimName: notes-rag-persistent
+        # Not mounted: its hashed name (see kustomization.yaml) forces a rollout whenever the
+        # sealed secret changes
+        - name: secret-hash
+          configMap:
+            name: notes-rag-secret-hash
